@@ -1,0 +1,31 @@
+:root {
+  --bg: #0b0a06;
+  --bg-2: #12100a;
+  --panel: rgba(18, 16, 8, 0.86);
+  --panel-solid: #15120a;
+  --ink: #e8dfc4;
+  --ink-dim: #c9bf9f;
+  --muted: #8e856a;
+  --amber: #e8c35a;
+  --amber-hot: #ffdc7a;
+  --danger: #d65a3a;
+  --good: #8fbf6a;
+  --line: rgba(232, 195, 90, 0.22);
+  --line-strong: rgba(232, 195, 90, 0.42);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --z-canvas: 0;
+  --z-ui: 10;
+  --z-boot: 100;
+}

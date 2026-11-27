@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Backrooms">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffdc7a"/>
+      <stop offset="1" stop-color="#b98a2e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#e8c35a" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#e8c35a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="14" fill="#0b0a06"/>
+  <rect width="128" height="128" rx="14" fill="url(#glow)"/>
+  <g stroke="#e8c35a" stroke-opacity="0.28" stroke-width="1">
+    <path d="M12 34h104M12 52h104M12 70h104M12 88h104"/>
+  </g>
+  <rect x="42" y="30" width="44" height="70" rx="2" fill="none" stroke="url(#g)" stroke-width="4"/>
+  <rect x="48" y="36" width="32" height="58" fill="#e8c35a" fill-opacity="0.08"/>
+  <circle cx="74" cy="66" r="2.6" fill="#ffdc7a"/>
+  <path d="M20 110h88" stroke="#ffdc7a" stroke-opacity="0.5" stroke-width="2"/>
+  <path d="M20 116h56" stroke="#ffdc7a" stroke-opacity="0.22" stroke-width="2"/>
+</svg>

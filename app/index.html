@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0a06" />
+    <meta name="description" content="You noclipped into Level 0. Collect what was left behind, avoid what is already inside, and find the way out." />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>BACKROOMS — LEVEL 0</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Backrooms game view" tabindex="0"></canvas>
+    <div id="ui"></div>
+    <div id="boot" class="boot">
+      <div class="boot__mark">BACKROOMS</div>
+      <div class="boot__sub">LEVEL 0</div>
+      <div class="boot__bar"><i></i></div>
+      <button id="boot-start" class="btn btn--primary" type="button" disabled>LOADING…</button>
+      <div class="boot__hint">click to enable sound</div>
+    </div>
+    <noscript>This game needs JavaScript and WebGL.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

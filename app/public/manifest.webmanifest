@@ -1,0 +1,20 @@
+{
+  "name": "BACKROOMS — Level 0",
+  "short_name": "BACKROOMS",
+  "description": "A headless liminal survival game. Collect BACK, avoid what is already inside, and find the way out.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b0a06",
+  "theme_color": "#0b0a06",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

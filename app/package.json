@@ -1,0 +1,27 @@
+{
+  "name": "backrooms",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Backrooms — a headless, wallet-connected liminal survival game",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check": "tsc --noEmit -p jsconfig.json"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "viem": "^2.58.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

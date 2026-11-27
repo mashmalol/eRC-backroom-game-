@@ -1,35 +1,107 @@
-# eRC-backroom-game-
+# BACKROOMS — LEVEL 0
 
-> The Backrooms — Level 0, rebuilt as a headless onchain game.
+> A liminal survival game rebuilt as a modular, headless onchain game.
 
-A single-file, dependency-free WebGL game where the smart contract *is* the
-backend. No game server, no build step, no asset downloads. Paste your deployed
-contract addresses and it runs.
+You noclipped out of reality. The carpet is damp, the lights hum, and something
+else is already inside. Collect BACK, keep moving, and find a door before the run
+clock expires.
+
+There is no game server and no database. The smart contract is the backend, and
+the client is a static Vite build you can host on any CDN.
+
+![Backrooms main menu](docs/screenshots/menu.jpg)
+
+---
+
+## Screenshots
+
+| Run briefing | Inside Level 0 |
+|---|---|
+| ![Run briefing](docs/screenshots/briefing.jpg) | ![Gameplay](docs/screenshots/gameplay.jpg) |
+
+| Run results | |
+|---|---|
+| ![Run results](docs/screenshots/results.jpg) | Practice settlement, stake return, and claim flow. |
 
 ---
 
 ## What's here
 
-| File | What it is |
+| Path | What it is |
 |---|---|
-| `index.html` | The entire game — engine, renderer, economy, wallet. 2,880 lines, zero external references. |
+| `app/` | The game: vanilla ES modules, Three.js, Viem, and Vite. No UI framework. |
 | `contract.md` | Full smart-contract specification: reference Solidity, ABI, events, invariants, solvency math, threat model, audit checklist. |
+| `PLAN.md` | The rebuild plan: module tree, architecture, milestones, tests, risks, asset pipeline. |
+| `ASSETS.md` | Optional art/audio drop: asset slots, formats, budgets, and fallbacks. |
+| `legacy/backrooms-singlefile.html` | The original single-file prototype, kept for reference. |
 
 ---
 
 ## Run it
 
-Open `index.html` in a browser. That is the whole install.
+```bash
+cd app
+npm install
+npm run dev
+```
 
-For practice mode nothing else is needed. For onchain play, open the **CONTRACT**
-box in the main menu and paste:
+Open the printed URL. Practice mode works immediately — no wallet, no chain, no
+backend.
 
-- the `BackroomCoin` (BACK) address
-- the `BackroomVault` address
-- the chain ID (1 for Ethereum mainnet)
+```bash
+npm run build     # static production build in app/dist
+npm run preview   # serve the production build locally
+npm test          # Vitest suites (45 tests)
+```
 
-Saved to `localStorage`. You can also edit the `CONFIG` object at the top of the
-script directly.
+Deploy `app/dist` to Vercel (or any static host) with an SPA rewrite to
+`index.html`.
+
+For onchain play, open **CONTRACT** in the menu and paste the `BackroomCoin`
+(BACK) address, the `BackroomVault` address, and the chain ID (`1` for Ethereum
+mainnet). Values are saved to `localStorage`.
+
+---
+
+## Controls
+
+| Key | Action |
+|---|---|
+| `W` `A` `S` `D` | move |
+| `Shift` | sprint |
+| Mouse | look (click to capture the pointer; drag where pointer lock is unavailable) |
+| `E` | hold near a door to extract |
+| `F` | flashlight |
+| `Tab` | scan the nearby level |
+| `M` | mute |
+| `Esc` | pause |
+
+On touch devices: left stick moves, drag on the right to look, plus an on-screen
+pad.
+
+---
+
+## How a run works
+
+1. **Enter a run** — escrow the entry fee (default `500 BACK`) onchain. The
+   contract mints a `runId` and opens a settlement window.
+2. **Explore** — the building is generated procedurally from the run seed: rooms,
+   corridors, fixtures, pickups, and exits. No two runs are the same.
+3. **Collect** — each pickup is worth `10 BACK`. The HUD tracks the run, the
+   per-second rate ceiling, and the daily cap.
+4. **Survive or extract** — an entity catch ends the run. Holding `E` at an exit
+   extracts you with the stake returned.
+5. **Settle** — on death or extraction, call `settleRun(coins, died)`. The stake
+   is slashed on death and returned on survival.
+6. **Claim** — `claimAll()` moves everything settled into your wallet.
+
+Time only moves when you do: entities and the world run on world time, while the
+run clock runs on wall-clock time. Standing still freezes the building, not the
+countdown.
+
+Practice mode runs the *same* code against a local ledger that enforces the
+identical entry fee, rate ceiling, daily cap, cooldown, and run limit. It is a
+rehearsal, not a faucet.
 
 ---
 
@@ -51,42 +123,8 @@ script directly.
 >
 > The bundled game never routes a raw value through `Number`.
 
----
-
-## How the game works
-
-1. **Enter a run** — escrow the entry fee (default `500 BACK`) on-chain. The
-   contract mints a `runId` and opens a settlement window.
-2. **Play** — the whole building, generated procedurally from the run seed.
-   No two runs are the same.
-3. **Collect** — coins accrue in your wallet's run counter.
-4. **Settle** — on death or extraction, call `settleRun(coins, died)`. The stake
-   is slashed on death and returned on survival.
-5. **Claim** — `claimAll()` moves everything settled into your wallet.
-
-Practice mode runs the *same* code against a local ledger that enforces the
-identical entry fee, rate ceiling, daily cap and run limit. It is a rehearsal,
-not a faucet.
-
----
-
-## Controls
-
-| | |
-|---|---|
-| `W` `A` `S` `D` | move |
-| `shift` | sprint |
-| mouse | look (click to capture the pointer) |
-| `E` | extract / settle |
-| `B` | buy BACK |
-| `C` | claim |
-| `R` | die |
-| `H` | summon a horde |
-| `M` | sound |
-| `esc` | pause |
-
-On touch devices: left stick moves, drag on the right to look, plus an on-screen
-pad.
+Contract unit rules: `entryFee`, reward rates, and caps are whole BACK;
+reserves are raw base units; `settleRun` takes a whole-BACK integer.
 
 ---
 
@@ -124,9 +162,10 @@ This is arithmetic, not risk. Size the reserve with the formula in
 
 ## Deployment status
 
+- **`app/`** — complete practice build. Runs, settles, claims, and persists a
+  local ledger. Live mode is wired but gated behind contract configuration.
 - **`contract.md`** — specification and reference implementation. Complete and
   compilable, **unaudited**.
-- **`index.html`** — complete and tested against a local ledger.
 - **Contracts** — not yet deployed. Paste addresses when you have them.
 
 Before mainnet, work through the audit checklist in `contract.md` §16. The top

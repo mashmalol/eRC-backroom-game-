@@ -1,0 +1,81 @@
+import { el } from '../dom.js';
+import { fmtBack, shortAddress } from '../../economy/format.js';
+
+export function renderMenu({
+  economy, onPractice, onLive, onSettings, onWallet, onContract, onHowTo, openRun, onAbandonOpen,
+}) {
+  const account = economy.account && economy.account !== 'practice' ? economy.account : null;
+  const balance = economy.balance || 0n;
+  const liveReady = economy.liveConfigured;
+  return el('div', { class: 'screen screen--menu' },
+    el('div', { class: 'menu__brand' },
+      el('div', { class: 'brand__mark', text: 'BACKROOMS' }),
+      el('div', { class: 'brand__sub', text: 'LEVEL 0 — NO EXIT SIGN' }),
+    ),
+    el('div', { class: 'menu__panel' },
+      el('p', { class: 'menu__lede', text: 'You noclipped out of reality. The carpet is damp. The lights hum. Collect what was left behind, avoid what is already inside, and find a door before the clock runs out.' }),
+      openRun ? el('div', { class: 'menu__notice' },
+        el('div', {},
+          el('b', { text: 'OPEN PRACTICE RUN' }),
+          el('span', { text: 'A previous run was left open. Its stake is still locked.' }),
+        ),
+        el('button', { class: 'btn btn--danger', type: 'button', onclick: onAbandonOpen, text: 'ABANDON' }),
+      ) : null,
+      el('div', { class: 'menu__actions' },
+        el('button', { class: 'btn btn--primary btn--wide', type: 'button', onclick: onPractice },
+          el('span', { text: 'PRACTICE RUN' }),
+          el('small', { text: 'no wallet · local ledger' }),
+        ),
+        el('button', {
+          class: `btn btn--wide${liveReady ? '' : ' is-disabled'}`,
+          type: 'button',
+          onclick: onLive,
+          disabled: !liveReady,
+        },
+          el('span', { text: 'LIVE RUN' }),
+          el('small', { text: liveReady ? '500 BACK stake · on-chain' : 'vault not configured' }),
+        ),
+      ),
+      el('div', { class: 'menu__meta' },
+        el('button', { class: 'chip', type: 'button', onclick: onWallet },
+          el('span', { class: 'chip__label', text: account ? 'WALLET' : 'NO WALLET' }),
+          el('span', { class: 'chip__value', text: account ? shortAddress(account) : 'CONNECT' }),
+        ),
+        el('div', { class: 'chip' },
+          el('span', { class: 'chip__label', text: economy.mode === 'live' ? 'WALLET BACK' : 'PRACTICE BACK' }),
+          el('span', { class: 'chip__value', text: fmtBack(balance, { compact: true }) }),
+        ),
+        el('div', { class: 'chip' },
+          el('span', { class: 'chip__label', text: 'PENDING' }),
+          el('span', { class: 'chip__value', text: fmtBack(economy.pending || 0n, { compact: true }) }),
+        ),
+      ),
+      el('div', { class: 'menu__links' },
+        el('button', { class: 'link', type: 'button', onclick: onSettings, text: 'SETTINGS' }),
+        el('button', { class: 'link', type: 'button', onclick: onContract, text: 'CONTRACT' }),
+        el('button', { class: 'link', type: 'button', onclick: onHowTo, text: 'HOW TO PLAY' }),
+      ),
+    ),
+    el('footer', { class: 'menu__footer' },
+      el('span', { text: 'HEADLESS · NO SERVER · PRACTICE FIRST' }),
+      el('span', { text: `CHAIN ${economy.chainId} · ${economy.mode.toUpperCase()}` }),
+    ),
+  );
+}
+
+export function renderHowTo(onBack) {
+  return el('div', { class: 'screen screen--modal' },
+    el('div', { class: 'panel panel--wide' },
+      el('h2', { class: 'panel__title', text: 'HOW TO PLAY' }),
+      el('div', { class: 'howto' },
+        el('div', {}, el('h3', { text: 'MOVE' }), el('p', { text: 'WASD to walk. Shift to sprint. Ctrl or C to crouch. The building only moves when you do — standing still freezes the entities, but the run clock keeps running.' })),
+        el('div', {}, el('h3', { text: 'COLLECT' }), el('p', { text: 'Walk over BACK tokens. Each is worth 10 BACK, subject to the vault rate cap, per-run cap, and daily cap. The HUD tells you which cap binds.' })),
+        el('div', {}, el('h3', { text: 'SURVIVE' }), el('p', { text: 'Entities wander, hear noise, and chase what they see. Breaking line of sight and crouching are quieter than sprinting. Contact is death.' })),
+        el('div', {}, el('h3', { text: 'EXTRACT' }), el('p', { text: 'Find an exit door and hold E for 2.5 seconds. Extraction survives the run and returns your stake. The run clock reaching zero also extracts you.' })),
+        el('div', {}, el('h3', { text: 'SETTLE' }), el('p', { text: 'When the run ends, settle it on-chain (or on the practice ledger), then claim. Practice mirrors every cap and cooldown; it is a rehearsal, not free money.' })),
+        el('div', {}, el('h3', { text: 'HONESTY' }), el('p', { text: 'This is a client-side game. There is no server authority. The contract bounds payouts by stake, wall-clock time, rate, per-run cap, daily cap, and cooldown. It cannot stop a modified client from claiming within those bounds.' })),
+      ),
+      el('button', { class: 'btn btn--primary', type: 'button', onclick: onBack, text: 'BACK' }),
+    ),
+  );
+}

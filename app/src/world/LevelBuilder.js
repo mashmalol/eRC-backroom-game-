@@ -97,12 +97,12 @@ function buildShell(level) {
         );
       };
 
-      // Wind each wall so its front face points into the room. The normal
-      // argument alone does not control culling; vertex order does.
-      if (isWall(level, x, y - 1)) wall(0, 0, x1, z0, x0, z0, [0, 0, -1], x * cs);
-      if (isWall(level, x, y + 1)) wall(0, 0, x0, z1, x1, z1, [0, 0, 1], x * cs);
-      if (isWall(level, x - 1, y)) wall(0, 0, x0, z0, x0, z1, [-1, 0, 0], y * cs);
-      if (isWall(level, x + 1, y)) wall(0, 0, x1, z1, x1, z0, [1, 0, 0], y * cs);
+      // Wind each wall so its front face points into the room. The normal must
+      // match that winding or the wall renders but is lit from inside the wall.
+      if (isWall(level, x, y - 1)) wall(0, 0, x0, z0, x1, z0, [0, 0, 1], x * cs);
+      if (isWall(level, x, y + 1)) wall(0, 0, x1, z1, x0, z1, [0, 0, -1], x * cs);
+      if (isWall(level, x - 1, y)) wall(0, 0, x0, z1, x0, z0, [1, 0, 0], y * cs);
+      if (isWall(level, x + 1, y)) wall(0, 0, x1, z0, x1, z1, [-1, 0, 0], y * cs);
     }
   }
 
@@ -248,4 +248,4 @@ export function buildLevel(level, renderer, quality) {
   };
 }
 
-export { GeoBuilder };
+export { GeoBuilder, buildShell };

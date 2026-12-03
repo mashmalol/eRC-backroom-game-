@@ -3,7 +3,9 @@ import { SETTINGS_KEY, saveRuntimeChainConfig } from '../config/chain.js';
 import { describeError } from '../economy/errors.js';
 import { toRaw } from '../economy/format.js';
 import { Hud } from './hud/Hud.js';
+import { TouchControls } from './hud/TouchControls.js';
 import { Toasts } from './hud/Toast.js';
+import { detectTouch } from '../player/touch.js';
 import { renderMenu, renderHowTo } from './screens/Menu.js';
 import { renderBriefing } from './screens/Briefing.js';
 import { renderPause } from './screens/Pause.js';
@@ -20,6 +22,7 @@ const DEFAULT_SETTINGS = {
   invertY: false,
   muted: false,
   reducedMotion: false,
+  touchControls: detectTouch(),
 };
 
 function loadSettings() {
@@ -50,9 +53,15 @@ export class App {
     root.innerHTML = '';
     this.screenRoot = el('div', { class: 'screen-root' });
     this.hudRoot = el('div', { class: 'hud-root' });
+    this.touchRoot = el('div', { class: 'touch-root' });
     this.toastRoot = el('div');
-    root.append(this.screenRoot, this.hudRoot, this.toastRoot);
+    root.append(this.screenRoot, this.hudRoot, this.touchRoot, this.toastRoot);
     this.hud = new Hud(this.hudRoot);
+    this.touch = new TouchControls({
+      input: game.input,
+      onPause: () => this.game.pause(),
+    });
+    this.touchRoot.append(this.touch.root);
     this.toasts = new Toasts(this.toastRoot);
 
     bridge.subscribe((snap) => {
@@ -192,6 +201,7 @@ export class App {
     }
     if (node) this.screenRoot.append(node);
     this.hud.setVisible(view === 'playing' || view === 'paused');
+    this.touch.setVisible(view === 'playing' && !!this.settings.touchControls);
   }
 
   openOverlay(name) {
@@ -363,6 +373,7 @@ export class App {
 
   applySettings() {
     document.documentElement.classList.toggle('reduced-motion', !!this.settings.reducedMotion);
+    document.documentElement.classList.toggle('touch-mode', !!this.settings.touchControls);
     this.game.audio.setMuted(!!this.settings.muted);
     this.game.muted = !!this.settings.muted;
   }

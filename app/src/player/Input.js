@@ -1,3 +1,5 @@
+import { detectTouch } from './touch.js';
+
 export class Input {
   constructor(canvas) {
     this.canvas = canvas;
@@ -8,6 +10,8 @@ export class Input {
     this.touchMove = { x: 0, y: 0, active: false };
     this.touchSprint = false;
     this.touchCrouch = false;
+    this.touchInteract = false;
+    this.touchCapable = detectTouch();
     this.actions = { interact: false, flashlight: false, scanner: false, mute: false };
     this.enabled = false;
     this.bind();
@@ -30,9 +34,13 @@ export class Input {
     this.onBlur = () => {
       this.keys.clear();
       this.dragging = false;
+      this.resetTouch();
     };
     this.onVisibility = () => {
-      if (document.hidden) this.keys.clear();
+      if (document.hidden) {
+        this.keys.clear();
+        this.resetTouch();
+      }
     };
     window.addEventListener('blur', this.onBlur);
     document.addEventListener('visibilitychange', this.onVisibility);
@@ -48,7 +56,7 @@ export class Input {
     };
 
     this.onCanvasClick = () => {
-      if (!this.enabled || this.pointerLocked) return;
+      if (!this.enabled || this.pointerLocked || this.touchCapable) return;
       if (new URLSearchParams(location.search).has('nolock')) return;
       try {
         const lock = this.canvas.requestPointerLock?.();
@@ -82,7 +90,10 @@ export class Input {
 
   setEnabled(on) {
     this.enabled = on;
-    if (!on) this.keys.clear();
+    if (!on) {
+      this.keys.clear();
+      this.resetTouch();
+    }
     if (!on && this.pointerLocked) document.exitPointerLock?.();
   }
 
@@ -117,7 +128,7 @@ export class Input {
   }
 
   interact() {
-    return this.keys.has('KeyE');
+    return this.keys.has('KeyE') || this.touchInteract;
   }
 
   flashlightToggle() {
@@ -146,6 +157,37 @@ export class Input {
     this.touchMove.x = x;
     this.touchMove.y = y;
     this.touchMove.active = active;
+  }
+
+  /** Touch look drag. Deltas are in screen pixels, same as pointer lock. */
+  addLook(dx, dy) {
+    this.lookX += dx;
+    this.lookY += dy;
+  }
+
+  setTouchSprint(on) {
+    this.touchSprint = !!on;
+  }
+
+  setTouchCrouch(on) {
+    this.touchCrouch = !!on;
+  }
+
+  setTouchInteract(on) {
+    this.touchInteract = !!on;
+  }
+
+  queueFlashlight() {
+    this.actions.flashlight = true;
+  }
+
+  resetTouch() {
+    this.touchMove.x = 0;
+    this.touchMove.y = 0;
+    this.touchMove.active = false;
+    this.touchSprint = false;
+    this.touchCrouch = false;
+    this.touchInteract = false;
   }
 
   dispose() {

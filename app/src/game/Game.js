@@ -210,7 +210,7 @@ export class Game {
     this.cameraRig.camera.rotation.set(player.pitch, player.yaw, 0);
     this.applyFixtureLights(player.x, player.z);
     this.audio.start();
-    if (!new URLSearchParams(location.search).has('nolock')) {
+    if (!this.input.touchCapable && !new URLSearchParams(location.search).has('nolock')) {
       try {
         const lock = this.canvas.requestPointerLock?.();
         if (lock?.catch) lock.catch(() => {});

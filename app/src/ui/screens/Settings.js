@@ -44,6 +44,12 @@ export function renderSettings({
           onclick: () => onChange({ reducedMotion: !settings.reducedMotion }),
           text: settings.reducedMotion ? 'ON' : 'OFF',
         }), 'disables shake, bob, scanlines'),
+        row('TOUCH CONTROLS', el('button', {
+          class: `toggle${settings.touchControls ? ' is-on' : ''}`,
+          type: 'button',
+          onclick: () => onChange({ touchControls: !settings.touchControls }),
+          text: settings.touchControls ? 'ON' : 'OFF',
+        }), 'virtual stick, drag look, action buttons'),
       ),
       el('div', { class: 'settings__links' },
         el('button', { class: 'btn', type: 'button', onclick: onWallet, text: 'WALLET' }),

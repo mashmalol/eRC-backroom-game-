@@ -88,8 +88,9 @@ mainnet). Values are saved to `localStorage`.
 | `M` | mute |
 | `Esc` | pause |
 
-On touch devices: left stick moves, drag on the right to look, plus an on-screen
-pad.
+On touch devices the on-screen pad is enabled automatically: the left stick moves,
+drag anywhere else to look, and `SPRINT`, `DUCK`, `USE`, `LIGHT`, and `PAUSE` sit
+on the right. Turn it on or off any time under **Settings → TOUCH CONTROLS**.
 
 ---
 

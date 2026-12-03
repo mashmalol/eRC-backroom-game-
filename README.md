@@ -25,6 +25,18 @@ the client is a static Vite build you can host on any CDN.
 
 ---
 
+## Demo
+
+A 17-second look inside Level 0.
+
+[![Watch the demo](docs/screenshots/gameplay.jpg)](docs/backroomdemo.mp4)
+
+[Watch the demo (MP4, 20 MB)](docs/backroomdemo.mp4)
+
+<video src="docs/backroomdemo.mp4" controls muted playsinline poster="docs/screenshots/gameplay.jpg" width="100%"></video>
+
+---
+
 ## What's here
 
 | Path | What it is |
@@ -51,7 +63,7 @@ backend.
 ```bash
 npm run build     # static production build in app/dist
 npm run preview   # serve the production build locally
-npm test          # Vitest suites (45 tests)
+npm test          # Vitest suites (47 tests)
 ```
 
 Deploy `app/dist` to Vercel (or any static host) with an SPA rewrite to
@@ -100,8 +112,8 @@ run clock runs on wall-clock time. Standing still freezes the building, not the
 countdown.
 
 Practice mode runs the *same* code against a local ledger that enforces the
-identical entry fee, rate ceiling, daily cap, cooldown, and run limit. It is a
-rehearsal, not a faucet.
+identical entry fee, rate ceiling, daily cap, and run limit. Practice skips the
+cooldown so you can rehearse back to back. It is a rehearsal, not a faucet.
 
 ---
 

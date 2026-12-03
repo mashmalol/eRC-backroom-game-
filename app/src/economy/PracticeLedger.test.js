@@ -119,7 +119,7 @@ describe('PracticeLedger', () => {
     expect(() => ledger.enter(900)).toThrow(/reserve/);
   });
 
-  it('enforces the daily run limit and the cooldown', () => {
+  it('enforces the daily run limit and allows immediate practice re-entry', () => {
     const { ledger, advance } = makeLedger();
     ledger.runsToday = ledger.config.maxRunsPerDay;
     expect(() => ledger.enter(900)).toThrow(/Daily run limit/);
@@ -128,8 +128,8 @@ describe('PracticeLedger', () => {
     ledger.enter(900);
     advance(900);
     ledger.settle(0, false);
-    expect(() => ledger.enter(900)).toThrow(/Cooldown/);
-    advance(121);
+    expect(ledger.config.cooldown).toBe(0);
+    expect(ledger.cooldownLeft).toBe(0);
     expect(() => ledger.enter(900)).not.toThrow();
   });
 
@@ -148,7 +148,7 @@ describe('PracticeLedger', () => {
     expect(() => ledger.enter(4000)).toThrow(/duration/);
   });
 
-  it('abandons an open run and starts the cooldown', () => {
+  it('abandons an open run without imposing a practice cooldown', () => {
     const { ledger } = makeLedger();
     ledger.enter(900);
     const result = ledger.abandon();
@@ -156,7 +156,7 @@ describe('PracticeLedger', () => {
     expect(ledger.run.settled).toBe(true);
     expect(ledger.run.died).toBe(true);
     expect(ledger.pending).toBe(0n);
-    expect(ledger.cooldownLeft).toBeGreaterThan(0);
+    expect(ledger.cooldownLeft).toBe(0);
   });
 
   it('persists balance, pending, caps, and the open run', () => {

@@ -51,6 +51,9 @@ export const SETTINGS_KEY = 'backroom.settings.v2';
 export function practiceConfig() {
   return {
     ...DEFAULTS,
+    // Practice is a sandbox: no waiting between runs. Live play still uses the
+    // on-chain cooldown from DEFAULTS.
+    cooldown: 0,
     emissionReserve: DEFAULTS.emissionReserve * SCALE,
     initialReserve: DEFAULTS.initialReserve * SCALE,
     reserveFloor: DEFAULTS.reserveFloor * SCALE,

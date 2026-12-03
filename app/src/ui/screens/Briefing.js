@@ -35,7 +35,7 @@ export function renderBriefing({ mode, economy, duration, durationChoices, onDur
       ),
       el('p', { class: 'briefing__note', text: isLive
         ? 'Entry is signed in your wallet. Settlement is signed after the run. The vault time-locks settlement for the minimum run duration.'
-        : 'Practice uses the same caps, cooldown, and stake as the vault. It is a full rehearsal, not a faucet.' }),
+        : 'Practice uses the same caps and stake as the vault, with no cooldown. It is a full rehearsal, not a faucet.' }),
       el('div', { class: 'briefing__foot' },
         el('div', { class: 'briefing__balance' },
           el('span', { class: 'hud__label', text: isLive ? 'WALLET BALANCE' : 'PRACTICE BALANCE' }),

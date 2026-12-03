@@ -72,7 +72,7 @@ export function renderHowTo(onBack) {
         el('div', {}, el('h3', { text: 'COLLECT' }), el('p', { text: 'Walk over BACK tokens. Each is worth 10 BACK, subject to the vault rate cap, per-run cap, and daily cap. The HUD tells you which cap binds.' })),
         el('div', {}, el('h3', { text: 'SURVIVE' }), el('p', { text: 'Entities wander, hear noise, and chase what they see. Breaking line of sight and crouching are quieter than sprinting. Contact is death.' })),
         el('div', {}, el('h3', { text: 'EXTRACT' }), el('p', { text: 'Find an exit door and hold E for 2.5 seconds. Extraction survives the run and returns your stake. The run clock reaching zero also extracts you.' })),
-        el('div', {}, el('h3', { text: 'SETTLE' }), el('p', { text: 'When the run ends, settle it on-chain (or on the practice ledger), then claim. Practice mirrors every cap and cooldown; it is a rehearsal, not free money.' })),
+        el('div', {}, el('h3', { text: 'SETTLE' }), el('p', { text: 'When the run ends, settle it on-chain (or on the practice ledger), then claim. Practice mirrors every cap and stake, with no cooldown; it is a rehearsal, not free money.' })),
         el('div', {}, el('h3', { text: 'HONESTY' }), el('p', { text: 'This is a client-side game. There is no server authority. The contract bounds payouts by stake, wall-clock time, rate, per-run cap, daily cap, and cooldown. It cannot stop a modified client from claiming within those bounds.' })),
       ),
       el('button', { class: 'btn btn--primary', type: 'button', onclick: onBack, text: 'BACK' }),

@@ -49,6 +49,7 @@ export class PracticeLedger {
   }
 
   get cooldownLeft() {
+    if (!this.config.cooldown) return 0;
     const until = this.lastRunEnd + this.config.cooldown;
     return Math.max(0, until - this.now());
   }

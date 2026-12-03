@@ -16,8 +16,8 @@ export const LEVEL = {
   bspDepth: 5,
   loopChance: 0.7,
   coinDensity: 0.055,
-  entityCount: 3,
-  entityMax: 10,
+  entityCount: 6,
+  entityMax: 16,
   exitCount: 3,
 };
 
@@ -72,8 +72,9 @@ export const ENTITY = {
   spawnMinDistance: 18,
   despawnDistance: 60,
   despawnAfter: 30,
-  addEvery: 150,
-  screamEvery: 8,
+  addEvery: 90,
+  entityMax: 16,
+  initialCount: 6,
 };
 
 export const EXTRACTION = {
@@ -97,7 +98,7 @@ export const QUALITY = {
     shadows: 1024,
     bloom: true,
     post: 'full',
-    entities: 12,
+    entities: 16,
     coins: 200,
   },
   medium: {
@@ -107,7 +108,7 @@ export const QUALITY = {
     shadows: 0,
     bloom: true,
     post: 'reduced',
-    entities: 8,
+    entities: 12,
     coins: 160,
   },
   low: {
@@ -117,7 +118,7 @@ export const QUALITY = {
     shadows: 0,
     bloom: false,
     post: 'minimal',
-    entities: 5,
+    entities: 8,
     coins: 100,
   },
 };

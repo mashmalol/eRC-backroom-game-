@@ -101,8 +101,9 @@ pad.
    corridors, fixtures, pickups, and exits. No two runs are the same.
 3. **Collect** — each pickup is worth `10 BACK`. The HUD tracks the run, the
    per-second rate ceiling, and the daily cap.
-4. **Survive or extract** — an entity catch ends the run. They see farther, hear
-   better, and chase faster than your sprint, and they scream when they lock on.
+4. **Survive or extract** — an entity catch ends the run. The level starts with a
+   pack of them and more arrive as time passes. They see farther, hear better,
+   and chase faster than your sprint, screaming continuously while they hunt.
    Break line of sight. Holding `E` at an exit extracts you with the stake
    returned.
 5. **Settle** — on death or extraction, call `settleRun(coins, died)`. The stake

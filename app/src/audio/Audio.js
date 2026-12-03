@@ -15,6 +15,9 @@ export class AudioSystem {
     this.chaseGain = null;
     this.ready = false;
     this.lastScream = -Infinity;
+    this.chaseScream = null;
+    this.distCurve = null;
+    this.distAmount = 0;
   }
 
   async start() {
@@ -166,9 +169,13 @@ export class AudioSystem {
     const dur = 1.25;
     const out = this.ctx.createGain();
     out.gain.setValueAtTime(0.0001, now);
-    out.gain.exponentialRampToValueAtTime(0.22, now + 0.035);
-    out.gain.setValueAtTime(0.22, now + 0.5);
+    out.gain.exponentialRampToValueAtTime(0.34, now + 0.035);
+    out.gain.setValueAtTime(0.34, now + 0.5);
     out.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    const shaper = this.ctx.createWaveShaper();
+    shaper.curve = this.distortionCurve(120);
+    shaper.oversample = '2x';
 
     const lp = this.ctx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -216,12 +223,146 @@ export class AudioSystem {
     const p = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
     if (p) {
       p.pan.value = Math.max(-1, Math.min(1, pan));
-      lp.connect(out).connect(p).connect(this.master);
+      lp.connect(shaper).connect(out).connect(p).connect(this.master);
     } else {
-      lp.connect(out).connect(this.master);
+      lp.connect(shaper).connect(out).connect(this.master);
     }
     vibrato.start(now);
     vibrato.stop(now + dur + 0.05);
+  }
+
+  /** Heavy tanh-style curve for the scream voices. */
+  distortionCurve(amount = 120) {
+    if (this.distCurve && this.distAmount === amount) return this.distCurve;
+    const n = 2048;
+    const curve = new Float32Array(n);
+    const k = amount;
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+    }
+    this.distCurve = curve;
+    this.distAmount = amount;
+    return curve;
+  }
+
+  /**
+   * Continuous chase scream. Layered detuned saws, a sub growl, a shifting
+   * noise rasp and hard distortion, amplitude-modulated into a guttural wail.
+   * Starts on aggro and runs until no entity is chasing.
+   */
+  startChaseScream() {
+    if (!this.ctx || this.muted || this.chaseScream) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const stopped = [];
+
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.exponentialRampToValueAtTime(0.42, t0 + 0.22);
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.distortionCurve(140);
+    shaper.oversample = '4x';
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 140;
+    const peak = ctx.createBiquadFilter();
+    peak.type = 'peaking';
+    peak.frequency.value = 1100;
+    peak.Q.value = 1.4;
+    peak.gain.value = 7;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3600;
+    lp.Q.value = 1.1;
+
+    shaper.connect(hp).connect(peak).connect(lp).connect(out).connect(this.master);
+
+    // Slow pitch drift and fast wobble keep the voice unstable.
+    const drift = ctx.createOscillator();
+    drift.type = 'sine';
+    drift.frequency.value = 0.37;
+    const driftGain = ctx.createGain();
+    driftGain.gain.value = 28;
+    drift.connect(driftGain);
+    const wobble = ctx.createOscillator();
+    wobble.type = 'sine';
+    wobble.frequency.value = 6.3;
+    const wobbleGain = ctx.createGain();
+    wobbleGain.gain.value = 6;
+    wobble.connect(wobbleGain);
+    drift.start(t0);
+    wobble.start(t0);
+    stopped.push(drift, wobble);
+
+    for (const [type, freq, gain] of [
+      ['sawtooth', 158, 0.36],
+      ['sawtooth', 237, 0.26], // tritone above the root
+      ['square', 79, 0.2], // sub growl
+      ['sawtooth', 1120, 0.08], // distant screech
+    ]) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.detune.value = (Math.random() - 0.5) * 18;
+      driftGain.connect(osc.frequency);
+      wobbleGain.connect(osc.frequency);
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      osc.connect(g).connect(shaper);
+      osc.start(t0);
+      stopped.push(osc);
+    }
+
+    const rasp = ctx.createBufferSource();
+    rasp.buffer = this.noiseBuffer;
+    rasp.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1900;
+    bp.Q.value = 0.9;
+    const nLfo = ctx.createOscillator();
+    nLfo.frequency.value = 0.41;
+    const nLfoGain = ctx.createGain();
+    nLfoGain.gain.value = 900;
+    nLfo.connect(nLfoGain).connect(bp.frequency);
+    nLfo.start(t0);
+    const ng = ctx.createGain();
+    ng.gain.value = 0.16;
+    rasp.connect(bp).connect(ng).connect(shaper);
+    rasp.start(t0);
+    stopped.push(nLfo, rasp);
+
+    // Guttural tremolo on the whole layer.
+    const trem = ctx.createOscillator();
+    trem.type = 'sine';
+    trem.frequency.value = 7.1;
+    const tremGain = ctx.createGain();
+    tremGain.gain.value = 0.1;
+    trem.connect(tremGain).connect(out.gain);
+    trem.start(t0);
+    stopped.push(trem);
+
+    this.chaseScream = { out, stopped };
+  }
+
+  stopChaseScream() {
+    const s = this.chaseScream;
+    if (!s || !this.ctx) return;
+    this.chaseScream = null;
+    const now = this.ctx.currentTime;
+    s.out.gain.cancelScheduledValues(now);
+    s.out.gain.setTargetAtTime(0.0001, now, 0.12);
+    for (const node of s.stopped) {
+      try {
+        node.stop(now + 0.8);
+      } catch {
+        // Already stopped.
+      }
+    }
+    globalThis.setTimeout?.(() => s.out.disconnect(), 1200);
   }
 
   death() {

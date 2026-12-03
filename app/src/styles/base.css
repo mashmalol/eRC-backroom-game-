@@ -323,10 +323,15 @@ button.chip:hover {
   inset: 0;
   pointer-events: none;
   opacity: 0;
+  transition: opacity 500ms ease;
   background:
     radial-gradient(ellipse at center, rgba(150, 60, 255, 0) 30%, rgba(109, 20, 196, 0.52) 100%),
     linear-gradient(180deg, rgba(90, 0, 160, 0.18), rgba(170, 45, 255, 0.05));
   mix-blend-mode: screen;
+}
+
+.hud__scream.is-chasing {
+  opacity: 0.34;
 }
 
 .hud__scream.is-on {

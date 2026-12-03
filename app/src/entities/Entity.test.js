@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITY, PLAYER } from '../config/game.js';
 import { Entity } from './Entity.js';
+import { EntityManager } from './EntityManager.js';
 
 function openLevel(size = 40) {
   return {
@@ -44,5 +45,17 @@ describe('Entity aggression', () => {
     const entity = makeEntity(level);
     expect(entity.hear({ x: 26.5, z: 2.5, noise: 1 })).toBe(true);
     expect(entity.hear({ x: 26.5, z: 2.5, noise: 0 })).toBe(false);
+  });
+
+  it('starts a pack of monsters on the map', () => {
+    const level = openLevel();
+    level.entitySpawns = Array.from({ length: 12 }, (_, i) => ({ x: 4 + i, y: 4 }));
+    const scene = { add() {}, remove() {} };
+    const manager = new EntityManager(level, scene, { entities: 16 }, () => 0.25);
+    expect(manager.entities.length).toBe(ENTITY.initialCount);
+    expect(ENTITY.initialCount).toBeGreaterThanOrEqual(6);
+    const cells = new Set(manager.entities.map((e) => `${e.x},${e.z}`));
+    expect(cells.size).toBe(manager.entities.length);
+    manager.dispose();
   });
 });

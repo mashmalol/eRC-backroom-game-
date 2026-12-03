@@ -390,7 +390,7 @@ export function generateLevel(seed, opts = {}) {
     }
   }
   const spawnPool = farCells.length ? farCells : midCells.length ? midCells : [spawn];
-  const entityCount = Math.min(spawnPool.length, 8);
+  const entityCount = Math.min(spawnPool.length, 14);
   for (let i = 0; i < entityCount; i++) {
     const cell = spawnPool[Math.floor(rnd() * spawnPool.length)];
     level.entitySpawns.push({ ...cell, phase: rnd() * 7 });

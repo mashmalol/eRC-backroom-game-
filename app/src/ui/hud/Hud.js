@@ -121,6 +121,7 @@ export class Hud {
       void this.el.scream.offsetWidth;
       this.el.scream.classList.add('is-on');
     }
+    this.el.scream.classList.toggle('is-chasing', !!snap.chasing);
     this.el.alert.classList.toggle('is-on', alert > 0.5);
     this.el.vignette.style.opacity = (alert * 0.8).toFixed(2);
     this.el.radarCanvas.parentElement.classList.toggle('is-alert', alert > 0.5);

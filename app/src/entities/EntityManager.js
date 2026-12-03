@@ -13,23 +13,20 @@ export class EntityManager {
     this.views = [];
     this.cap = Math.min(ENTITY.entityMax, quality.entities);
     this.spawnTimer = 0;
-    this.lastSpawnAt = 0;
+    this.lastSpawnAt = Math.floor(Date.now() / 1000);
     this.awayTimers = new Map();
     this.spawnInitial();
   }
 
   spawnInitial() {
-    const n = Math.min(3, this.level.entitySpawns.length);
+    const n = Math.min(ENTITY.initialCount, this.level.entitySpawns.length, this.cap);
     for (let i = 0; i < n; i++) this.spawnOne();
   }
 
   spawnOne() {
     if (this.entities.length >= this.cap) return null;
-    const spawns = this.level.entitySpawns.filter((s) => {
-      const x = (s.x + 0.5) * this.level.cellSize;
-      const z = (s.y + 0.5) * this.level.cellSize;
-      return true;
-    });
+    const occupied = this.occupiedCells();
+    const spawns = this.level.entitySpawns.filter((s) => !occupied.has(`${s.x},${s.y}`));
     if (!spawns.length) return null;
     const spawn = spawns[Math.floor(this.rng() * spawns.length)];
     const entity = new Entity(this.level, spawn, this.rng, this.entities.length);
@@ -37,18 +34,26 @@ export class EntityManager {
     this.scene.add(view.group);
     this.entities.push(entity);
     this.views.push(view);
-    this.lastSpawnAt = 0;
     return entity;
+  }
+
+  /** Cell keys currently holding an entity, so spawns never stack. */
+  occupiedCells() {
+    const cell = this.level.cellSize;
+    return new Set(
+      this.entities.map((e) => `${Math.floor(e.x / cell)},${Math.floor(e.z / cell)}`),
+    );
   }
 
   /** Spawn at least `minDist` from the player, outside their view if possible. */
   spawnAwayFrom(player, minDist = 22) {
     if (this.entities.length >= this.cap) return null;
     const cell = this.level.cellSize;
+    const occupied = this.occupiedCells();
     const candidates = [];
     for (let y = 1; y < this.level.height - 1; y++) {
       for (let x = 1; x < this.level.width - 1; x++) {
-        if (isWall(this.level, x, y)) continue;
+        if (isWall(this.level, x, y) || occupied.has(`${x},${y}`)) continue;
         const wx = (x + 0.5) * cell;
         const wz = (y + 0.5) * cell;
         if (Math.hypot(wx - player.x, wz - player.z) >= minDist) candidates.push({ x, y });
@@ -78,7 +83,7 @@ export class EntityManager {
 
     // Director: add pressure over time, never on top of the player.
     if (now - this.lastSpawnAt > ENTITY.addEvery && this.entities.length < this.cap) {
-      const added = this.spawnAwayFrom(ctx.player, 24);
+      const added = this.spawnAwayFrom(ctx.player, 20);
       if (added) this.lastSpawnAt = now;
     }
 

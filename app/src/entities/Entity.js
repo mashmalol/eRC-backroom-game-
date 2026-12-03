@@ -102,6 +102,8 @@ export class Entity {
       const decay = ctx.standoff ? 0 : 0.25;
       this.alert = Math.max(0, this.alert - worldDt * decay);
       this.memory = Math.max(0, this.memory - worldDt);
+      // Re-arm the scream cue once the entity has fully lost the player.
+      if (this.alert <= 0) this.alertedOnce = false;
     }
 
     if (this.state === CHASE) {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { keccak256 } from 'viem';
 import {
-  COINS, ENTITY, EYE_H, EXTRACTION, PLAYER, RUN, TIME, clamp,
+  COINS, EYE_H, EXTRACTION, PLAYER, RUN, TIME, clamp,
 } from '../config/game.js';
 import { fmtBack, fmtHuman } from '../economy/format.js';
 import { describeError } from '../economy/errors.js';
@@ -55,7 +55,6 @@ export class Game {
     this.muted = false;
     this.flashlightOn = true;
     this.screamSeq = 0;
-    this.screamTimer = 0;
     this.lastScreamAt = -Infinity;
     this.stats = { calls: 0, triangles: 0 };
     this.bindResize();
@@ -224,6 +223,7 @@ export class Game {
     if (this.state !== 'playing') return;
     this.state = 'paused';
     this.input.setEnabled(false);
+    this.audio.stopChaseScream();
     this.publish(true);
   }
 
@@ -235,6 +235,7 @@ export class Game {
   }
 
   quitToMenu() {
+    this.audio.stopChaseScream();
     this.disposeWorld();
     this.run = null;
     this.runResult = null;
@@ -246,11 +247,11 @@ export class Game {
 
   /** Purple scream cue; throttled so alerting packs do not stack. */
   triggerScream() {
-    this.screamTimer = ENTITY.screamEvery;
     const now = performance.now();
     if (now - this.lastScreamAt < 1200) return;
     this.lastScreamAt = now;
     this.audio.scream();
+    this.audio.startChaseScream();
     this.screamSeq += 1;
   }
 
@@ -311,14 +312,10 @@ export class Game {
       onCatch: () => this.endRun(true, 'caught'),
     });
 
-    // Keep the scream going while a chase is live, not only on first contact.
+    // Keep the scream running for as long as the chase lasts.
     const chasing = w.entities.entities.some((e) => e.state === 'chase');
-    if (chasing) {
-      this.screamTimer -= worldDt;
-      if (this.screamTimer <= 0) this.triggerScream();
-    } else {
-      this.screamTimer = 0;
-    }
+    if (chasing) this.audio.startChaseScream();
+    else this.audio.stopChaseScream();
 
     w.coins.update(dt, w.player, () => this.onPickup(), true);
     w.effects.update(worldDt, w.player);
@@ -363,6 +360,7 @@ export class Game {
   endRun(died, reason) {
     if (this.state !== 'playing' || !this.run) return;
     this.state = 'results';
+    this.audio.stopChaseScream();
     this.input.setEnabled(false);
     if (document.pointerLockElement) document.exitPointerLock();
     this.run.died = !!died;
@@ -484,6 +482,7 @@ export class Game {
       worldScale: this.timeSystem.scale,
       alert,
       alertCount: w?.entities?.alertCount?.() || 0,
+      chasing: !!w?.entities?.entities?.some((e) => e.state === 'chase'),
       screamSeq: this.screamSeq,
       threatDistance: nearest ? nearest.distance : null,
       prompt: nearExit

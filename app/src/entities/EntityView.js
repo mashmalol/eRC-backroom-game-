@@ -18,6 +18,10 @@ export class EntityView {
     this.bodyMat = material(0x141310);
     this.limbMat = material(0x0d0c0a);
     this.eyeMat = new THREE.MeshBasicMaterial({ color: 0xffe6a0, toneMapped: false });
+    this.bodyMat.emissive.setHex(0x6a1bd6);
+    this.bodyMat.emissiveIntensity = 0;
+    this.limbMat.emissive.setHex(0x4a10a0);
+    this.limbMat.emissiveIntensity = 0;
 
     this.body = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 1.0, 4, 8), this.bodyMat);
     this.body.position.y = 1.16;
@@ -73,9 +77,15 @@ export class EntityView {
     this.head.rotation.y = Math.sin(entity.animPhase * 0.37 + entity.seed) * 0.18;
 
     const alert = entity.alert;
-    this.eyeMat.color.setRGB(1, 0.72 + alert * 0.28, 0.4 + alert * 0.25);
+    const chasing = entity.state === 'chase';
+    const violet = chasing ? 1 : Math.max(0, (alert - 0.55) / 0.45) * 0.35;
+    this.eyeMat.color.setRGB(1 - 0.42 * violet, 0.72 - 0.5 * violet, 0.4 + 0.6 * violet);
     this.eyeMat.opacity = 1;
-    const glow = 0.9 + alert * 1.5;
+    this.bodyMat.emissiveIntensity = chasing
+      ? 0.3 + Math.sin(entity.animPhase * 2.6) * 0.1
+      : violet * 0.16;
+    this.limbMat.emissiveIntensity = chasing ? 0.1 : violet * 0.05;
+    const glow = 0.9 + alert * 1.5 + (chasing ? 0.5 : 0);
     this.eyeL.scale.setScalar(glow);
     this.eyeR.scale.setScalar(glow);
     if (flowScale > 0.5) this.group.position.y = Math.sin(entity.animPhase * 1.4) * 0.01;

@@ -89,17 +89,17 @@ export class Entity {
         this.alertedOnce = true;
         ctx.onAlert?.(this);
       }
-      this.alert = Math.min(1, this.alert + worldDt * 1.5);
+      this.alert = Math.min(1, this.alert + worldDt * 2.6);
       this.memory = ENTITY.memory;
       this.lastKnown = { x: player.x, z: player.z };
       this.state = CHASE;
     } else if (hears && this.state !== CHASE) {
-      this.alert = Math.max(this.alert, 0.35);
+      this.alert = Math.max(this.alert, 0.45);
       this.lastKnown = { x: player.x, z: player.z };
       this.state = INVESTIGATE;
-      this.memory = Math.max(this.memory, 4);
+      this.memory = Math.max(this.memory, 6);
     } else {
-      const decay = ctx.standoff ? 0 : 0.45;
+      const decay = ctx.standoff ? 0 : 0.25;
       this.alert = Math.max(0, this.alert - worldDt * decay);
       this.memory = Math.max(0, this.memory - worldDt);
     }
@@ -107,9 +107,9 @@ export class Entity {
     if (this.state === CHASE) {
       if (this.memory <= 0 || !this.lastKnown) {
         this.state = SEARCH;
-        this.searchTimer = 4;
+        this.searchTimer = 6;
       } else {
-        this.speed = damp(this.speed, ENTITY.chaseSpeed, 5, worldDt);
+        this.speed = damp(this.speed, ENTITY.chaseSpeed, 8, worldDt);
         this.moveFlow(ctx.flow, worldDt, this.speed);
         this.lastKnown = { x: player.x, z: player.z };
       }
@@ -119,7 +119,7 @@ export class Entity {
         const arrived = this.moveToward(this.lastKnown.x, this.lastKnown.z, worldDt, this.speed);
         if (arrived) {
           this.state = SEARCH;
-          this.searchTimer = 4;
+          this.searchTimer = 6;
         }
       } else {
         this.state = WANDER;

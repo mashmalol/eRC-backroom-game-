@@ -59,20 +59,21 @@ export const COINS = {
 };
 
 export const ENTITY = {
-  sightRange: 14,
-  sightHalfAngle: Math.PI * 0.28,
-  hearingBase: 4,
-  hearingPerNoise: 14,
-  memory: 8,
-  chaseSpeed: 3.2,
-  investigateSpeed: 1.6,
-  wanderSpeed: 0.7,
-  catchRadius: 0.7,
+  sightRange: 20,
+  sightHalfAngle: Math.PI * 0.36,
+  hearingBase: 7,
+  hearingPerNoise: 20,
+  memory: 12,
+  chaseSpeed: 5.2,
+  investigateSpeed: 2.6,
+  wanderSpeed: 1.0,
+  catchRadius: 0.85,
   separation: 0.9,
   spawnMinDistance: 18,
   despawnDistance: 60,
   despawnAfter: 30,
-  addEvery: 240,
+  addEvery: 150,
+  screamEvery: 8,
 };
 
 export const EXTRACTION = {

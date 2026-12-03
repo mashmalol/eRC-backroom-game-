@@ -318,6 +318,28 @@ button.chip:hover {
   transition: opacity 220ms ease;
 }
 
+.hud__scream {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(150, 60, 255, 0) 30%, rgba(109, 20, 196, 0.52) 100%),
+    linear-gradient(180deg, rgba(90, 0, 160, 0.18), rgba(170, 45, 255, 0.05));
+  mix-blend-mode: screen;
+}
+
+.hud__scream.is-on {
+  animation: scream-pulse 1.2s ease-out;
+}
+
+@keyframes scream-pulse {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  38% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
 .hud__top {
   position: absolute;
   top: 18px;
@@ -607,6 +629,11 @@ button.chip:hover {
 
 .reduced-motion .hud__alert.is-on {
   animation: none;
+}
+
+.reduced-motion .hud__scream.is-on {
+  animation: none;
+  opacity: 0;
 }
 
 .reduced-motion .toast {

@@ -14,6 +14,7 @@ export class AudioSystem {
     this.ambience = null;
     this.chaseGain = null;
     this.ready = false;
+    this.lastScream = -Infinity;
   }
 
   async start() {
@@ -150,6 +151,77 @@ export class AudioSystem {
   alert() {
     this.noiseBurst({ dur: 0.35, gain: 0.1, freq: 900, q: 0.5 });
     this.tone({ freq: 220, type: 'sawtooth', dur: 0.5, gain: 0.05, slideTo: 460 });
+  }
+
+  /**
+   * Purple scream: a detuned, descending shriek with a noise rasp. Throttled so
+   * a pack of entities cannot stack the same cue into clipping.
+   */
+  scream(pan = 0) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    if (now - this.lastScream < 1.4) return;
+    this.lastScream = now;
+
+    const dur = 1.25;
+    const out = this.ctx.createGain();
+    out.gain.setValueAtTime(0.0001, now);
+    out.gain.exponentialRampToValueAtTime(0.22, now + 0.035);
+    out.gain.setValueAtTime(0.22, now + 0.5);
+    out.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(5200, now);
+    lp.frequency.exponentialRampToValueAtTime(750, now + dur);
+    lp.Q.value = 0.8;
+
+    const vibrato = this.ctx.createOscillator();
+    vibrato.type = 'sine';
+    vibrato.frequency.value = 24;
+    const vibGain = this.ctx.createGain();
+    vibGain.gain.value = 26;
+    vibrato.connect(vibGain);
+
+    for (const [type, from, to, gain] of [
+      ['sawtooth', 640, 175, 0.5],
+      ['square', 960, 288, 0.18],
+      ['sawtooth', 510, 145, 0.32],
+    ]) {
+      const osc = this.ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, now);
+      osc.frequency.exponentialRampToValueAtTime(to, now + dur);
+      vibGain.connect(osc.frequency);
+      const g = this.ctx.createGain();
+      g.gain.value = gain;
+      osc.connect(g).connect(lp);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+
+    const rasp = this.ctx.createBufferSource();
+    rasp.buffer = this.noiseBuffer;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2600, now);
+    bp.frequency.exponentialRampToValueAtTime(650, now + dur);
+    bp.Q.value = 1.4;
+    const rg = this.ctx.createGain();
+    rg.gain.value = 0.3;
+    rasp.connect(bp).connect(rg).connect(lp);
+    rasp.start(now);
+    rasp.stop(now + dur + 0.02);
+
+    const p = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+    if (p) {
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      lp.connect(out).connect(p).connect(this.master);
+    } else {
+      lp.connect(out).connect(this.master);
+    }
+    vibrato.start(now);
+    vibrato.stop(now + dur + 0.05);
   }
 
   death() {

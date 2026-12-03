@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { keccak256 } from 'viem';
 import {
-  COINS, EYE_H, EXTRACTION, PLAYER, RUN, TIME, clamp,
+  COINS, ENTITY, EYE_H, EXTRACTION, PLAYER, RUN, TIME, clamp,
 } from '../config/game.js';
 import { fmtBack, fmtHuman } from '../economy/format.js';
 import { describeError } from '../economy/errors.js';
@@ -54,6 +54,9 @@ export class Game {
     this.raf = 0;
     this.muted = false;
     this.flashlightOn = true;
+    this.screamSeq = 0;
+    this.screamTimer = 0;
+    this.lastScreamAt = -Infinity;
     this.stats = { calls: 0, triangles: 0 };
     this.bindResize();
     this.setupLights();
@@ -241,6 +244,16 @@ export class Game {
     this.publish(true);
   }
 
+  /** Purple scream cue; throttled so alerting packs do not stack. */
+  triggerScream() {
+    this.screamTimer = ENTITY.screamEvery;
+    const now = performance.now();
+    if (now - this.lastScreamAt < 1200) return;
+    this.lastScreamAt = now;
+    this.audio.scream();
+    this.screamSeq += 1;
+  }
+
   onPickup() {
     if (!this.run) return;
     this.run.pickups += 1;
@@ -294,9 +307,18 @@ export class Game {
       realDt: dt,
       nowSec,
       standoff,
-      onAlert: () => this.audio.alert(),
+      onAlert: () => this.triggerScream(),
       onCatch: () => this.endRun(true, 'caught'),
     });
+
+    // Keep the scream going while a chase is live, not only on first contact.
+    const chasing = w.entities.entities.some((e) => e.state === 'chase');
+    if (chasing) {
+      this.screamTimer -= worldDt;
+      if (this.screamTimer <= 0) this.triggerScream();
+    } else {
+      this.screamTimer = 0;
+    }
 
     w.coins.update(dt, w.player, () => this.onPickup(), true);
     w.effects.update(worldDt, w.player);
@@ -462,6 +484,7 @@ export class Game {
       worldScale: this.timeSystem.scale,
       alert,
       alertCount: w?.entities?.alertCount?.() || 0,
+      screamSeq: this.screamSeq,
       threatDistance: nearest ? nearest.distance : null,
       prompt: nearExit
         ? (this.run?.extraction > 0 ? 'KEEP HOLDING E' : 'HOLD E TO EXTRACT')

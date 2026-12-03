@@ -10,6 +10,10 @@ export class Hud {
     this.el = {};
     this.build();
     this.radar = new Radar(this.el.radarCanvas);
+    this.lastScreamSeq = 0;
+    this.el.scream.addEventListener('animationend', () => {
+      this.el.scream.classList.remove('is-on');
+    });
   }
 
   build() {
@@ -32,6 +36,7 @@ export class Hud {
     this.el.flowLabel = el('span', { class: 'hud__flow-label', text: 'WORLD 0.02×' });
     this.el.alert = el('div', { class: 'hud__alert', text: 'IT SEES YOU' });
     this.el.vignette = el('div', { class: 'hud__vignette' });
+    this.el.scream = el('div', { class: 'hud__scream' });
 
     this.el.radarCanvas = el('canvas', { class: 'radar__canvas' });
     this.el.threat = el('div', { class: 'hud__threat' });
@@ -46,6 +51,7 @@ export class Hud {
 
     this.root.append(
       this.el.vignette,
+      this.el.scream,
       el('div', { class: 'hud__top' },
         time.node, back.node, rate.node, daily.node,
       ),
@@ -109,6 +115,12 @@ export class Hud {
     this.el.noiseFill.style.width = `${Math.round(snap.noise * 100)}%`;
 
     const alert = snap.alert || 0;
+    if ((snap.screamSeq || 0) !== this.lastScreamSeq) {
+      this.lastScreamSeq = snap.screamSeq || 0;
+      this.el.scream.classList.remove('is-on');
+      void this.el.scream.offsetWidth;
+      this.el.scream.classList.add('is-on');
+    }
     this.el.alert.classList.toggle('is-on', alert > 0.5);
     this.el.vignette.style.opacity = (alert * 0.8).toFixed(2);
     this.el.radarCanvas.parentElement.classList.toggle('is-alert', alert > 0.5);

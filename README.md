@@ -63,7 +63,7 @@ backend.
 ```bash
 npm run build     # static production build in app/dist
 npm run preview   # serve the production build locally
-npm test          # Vitest suites (51 tests)
+npm test          # Vitest suites (58 tests)
 ```
 
 Deploy `app/dist` to Vercel (or any static host) with an SPA rewrite to

@@ -454,7 +454,8 @@ export class EntityView {
       : violet * 0.12;
     this.metalMat.emissiveIntensity = chasing ? 0.16 : violet * 0.08;
     this.eye.scale.setScalar(1 + alert * 0.8 + (chasing ? 0.5 : 0));
-    this.group.position.y = Math.sin(entity.animPhase * 1.4) * 0.008 * (0.4 + flowScale);
+    const scale = Number.isFinite(flowScale) ? flowScale : 0;
+    this.group.position.y = Math.sin(entity.animPhase * 1.4) * 0.008 * (0.4 + scale);
   }
 
   dispose() {

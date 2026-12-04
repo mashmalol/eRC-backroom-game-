@@ -176,7 +176,11 @@ export class Game {
 
     const player = new Player(level);
     player.yaw = Math.random() * Math.PI * 2;
-    const entities = new EntityManager(level, this.scene, this.quality, mulberry32(seed ^ 0x9e3779b9));
+    const entities = new EntityManager(level, this.scene, this.quality, mulberry32(seed ^ 0x9e3779b9), player);
+    // Open on the first sighting so the player knows what is in the level.
+    if (entities.intro) {
+      player.yaw = Math.atan2(-(entities.intro.x - player.x), -(entities.intro.z - player.z));
+    }
     const coins = new Coins(level, this.scene, builder.materials.coin, this.quality, mulberry32(seed ^ 0x85ebca6b));
     const effects = new Effects(this.scene);
     const flow = new FlowField(level);

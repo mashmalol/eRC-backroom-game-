@@ -384,7 +384,7 @@ export function generateLevel(seed, opts = {}) {
     for (let x = 1; x < width - 1; x++) {
       const i = y * width + x;
       if (grid[i] === 1 || spawnDistance[i] < 0) continue;
-      const d = spawnDistance[i];
+      const d = spawnDistance[i] * level.cellSize;
       if (d >= (o.spawnMinDistance ?? ENTITY.spawnMinDistance)) farCells.push({ x, y });
       if (d >= 10) midCells.push({ x, y });
     }

@@ -58,4 +58,51 @@ describe('Entity aggression', () => {
     expect(cells.size).toBe(manager.entities.length);
     manager.dispose();
   });
+
+  it('starts the pack inside the render radius, facing the first one away', () => {
+    const level = openLevel(60);
+    level.cellSize = 1;
+    level.entitySpawns = Array.from({ length: 20 }, (_, i) => ({ x: 6 + i, y: 30 }));
+    const player = { x: 30.5, z: 30.5, yaw: 0 };
+    const scene = { add() {}, remove() {} };
+    const manager = new EntityManager(level, scene, { entities: 16 }, () => 0.25, player);
+    expect(manager.entities.length).toBe(ENTITY.initialCount);
+
+    const intro = manager.entities[0];
+    const dx = intro.x - player.x;
+    const dz = intro.z - player.z;
+    const dist = Math.hypot(dx, dz);
+    expect(dist).toBeGreaterThanOrEqual(ENTITY.spawnNearMin - 1);
+    expect(dist).toBeLessThanOrEqual(ENTITY.spawnNearMax + 1);
+    const dot = (dx * Math.sin(intro.heading) + dz * Math.cos(intro.heading)) / dist;
+    expect(dot).toBeGreaterThan(0.9);
+
+    const nearest = Math.min(...manager.entities.map(
+      (e) => Math.hypot(e.x - player.x, e.z - player.z),
+    ));
+    expect(nearest).toBeLessThanOrEqual(30);
+    manager.dispose();
+  });
+
+  it('keeps view transforms finite while the flow field is active', () => {
+    const level = openLevel();
+    level.entitySpawns = Array.from({ length: 12 }, (_, i) => ({ x: 4 + i, y: 4 }));
+    const scene = { add() {}, remove() {} };
+    const manager = new EntityManager(level, scene, { entities: 16 }, () => 0.25);
+    const player = { x: 2.5, z: 2.5, noise: 0, activity: 0 };
+    manager.update(0.016, {
+      player,
+      flow: {},
+      flowScale: 0.5,
+      realDt: 0.016,
+      nowSec: 0,
+      standoff: false,
+    });
+    for (const view of manager.views) {
+      expect(Number.isFinite(view.group.position.x)).toBe(true);
+      expect(Number.isFinite(view.group.position.y)).toBe(true);
+      expect(Number.isFinite(view.group.position.z)).toBe(true);
+    }
+    manager.dispose();
+  });
 });

@@ -249,7 +249,7 @@ export class Game {
     this.publish(true);
   }
 
-  /** Purple scream cue; throttled so alerting packs do not stack. */
+  /** Void scream cue; throttled so alerting packs do not stack. */
   triggerScream() {
     const now = performance.now();
     if (now - this.lastScreamAt < 1200) return;

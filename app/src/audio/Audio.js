@@ -157,7 +157,7 @@ export class AudioSystem {
   }
 
   /**
-   * Purple scream: a detuned, descending shriek with a noise rasp. Throttled so
+   * Void scream: a detuned, descending shriek with a noise rasp. Throttled so
    * a pack of entities cannot stack the same cue into clipping.
    */
   scream(pan = 0) {

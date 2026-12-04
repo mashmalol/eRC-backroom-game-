@@ -106,21 +106,10 @@ export class EntityView {
     this.group = new THREE.Group();
     this.group.name = 'entity';
 
-    this.matteMat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.9,
-      metalness: 0.04,
-      emissive: 0x4a10a0,
-      emissiveIntensity: 0,
-    });
-    this.metalMat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.55,
-      metalness: 0.55,
-      emissive: 0x3a0a66,
-      emissiveIntensity: 0,
-    });
-    this.eyeMat = new THREE.MeshBasicMaterial({ color: 0xffc978, toneMapped: false });
+    // Unlit pure black: the figure reads as a hole in the room, not a lit model.
+    this.matteMat = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, toneMapped: false });
+    this.metalMat = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, toneMapped: false });
+    this.eyeMat = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, toneMapped: false });
 
     this.metalParts = [];
     this.matteParts = [];
@@ -445,15 +434,7 @@ export class EntityView {
     this.headGroup.rotation.z = Math.sin(entity.animPhase * 0.8) * 0.02;
     this.headGroup.rotation.x = chasing ? -0.1 : 0.02;
 
-    // The single eye burns amber, then violet as the hunt closes in.
-    const alert = entity.alert;
-    const violet = chasing ? 1 : Math.max(0, (alert - 0.55) / 0.45) * 0.35;
-    this.eyeMat.color.setRGB(1 - 0.35 * violet, 0.78 - 0.48 * violet, 0.42 + 0.58 * violet);
-    this.matteMat.emissiveIntensity = chasing
-      ? 0.22 + Math.sin(entity.animPhase * 2.6) * 0.06
-      : violet * 0.12;
-    this.metalMat.emissiveIntensity = chasing ? 0.16 : violet * 0.08;
-    this.eye.scale.setScalar(1 + alert * 0.8 + (chasing ? 0.5 : 0));
+    // No glow: the whole figure stays an absolute black void, even mid-chase.
     const scale = Number.isFinite(flowScale) ? flowScale : 0;
     this.group.position.y = Math.sin(entity.animPhase * 1.4) * 0.008 * (0.4 + scale);
   }
